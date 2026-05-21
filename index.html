@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#050d08"/>
+  <meta name="description" content="SAME-GLOBAL-LOTO25 - Générateur de grilles système 25"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="LOTO25"/>
+  <title>SAME-GLOBAL-LOTO25</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#050d08;color:#c8f0d0;font-family:Georgia,serif;min-height:100vh;}
+    input[type=text]{color:#fff;}
+    input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.6;}}
+
+    /* HEADER */
+    header{background:linear-gradient(180deg,#071209 0%,#050d08 100%);border-bottom:1px solid rgba(29,185,84,0.15);padding:18px 20px 14px;position:sticky;top:0;z-index:20;}
+    .app-title{font-size:20px;font-weight:900;letter-spacing:-0.03em;background:linear-gradient(90deg,#1db954,#2dea72);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .app-sub{font-size:10px;font-family:'Courier New',monospace;color:#2a5535;letter-spacing:0.2em;text-transform:uppercase;margin-top:2px;}
+    .mode-bar{display:flex;gap:8px;margin-top:10px;}
+    .mode-btn{padding:5px 14px;border-radius:20px;font-size:11px;font-family:'Courier New',monospace;letter-spacing:0.1em;cursor:pointer;text-transform:uppercase;transition:all 0.2s;background:transparent;border:1px solid rgba(29,185,84,0.2);color:#3a7045;}
+    .mode-btn.active{border:1px solid #1db954;background:rgba(29,185,84,0.15);color:#2dea72;}
+
+    /* MAIN */
+    .main{max-width:1200px;margin:0 auto;padding:20px;}
+
+    /* TIRAGE */
+    .tirage-section{margin-bottom:24px;background:linear-gradient(135deg,rgba(29,185,84,0.08),rgba(45,234,114,0.04));border:1px solid rgba(29,185,84,0.3);border-radius:16px;padding:18px 20px;}
+    .section-label{font-size:10px;font-family:'Courier New',monospace;letter-spacing:0.25em;color:#2dea72;text-transform:uppercase;margin-bottom:12px;}
+    .tirage-inputs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .tirage-input{width:58px;height:58px;text-align:center;font-size:24px;font-family:'Courier New',monospace;font-weight:900;background:rgba(255,255,255,0.03);border:1px solid rgba(29,185,84,0.2);border-radius:10px;outline:none;transition:all 0.2s;caret-color:#2dea72;}
+    .tirage-input:focus{border:2px solid #2dea72;}
+    .tirage-input.filled{background:rgba(29,185,84,0.25);border:2px solid #1db954;}
+    .tirage-balls{display:flex;gap:5px;flex-wrap:wrap;margin-left:4px;}
+    .tirage-ball{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1db954,#2dea72);color:#000;font-size:15px;font-family:'Courier New',monospace;font-weight:900;}
+    .btn-clear{padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#4a8055;font-size:11px;font-family:'Courier New',monospace;cursor:pointer;}
+
+    /* STATS */
+    .stats-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+    .stat-box{padding:10px 16px;border-radius:10px;}
+    .stat-box.green{background:rgba(29,185,84,0.1);border:1px solid rgba(29,185,84,0.3);}
+    .stat-box.lime{background:rgba(45,234,114,0.08);border:1px solid rgba(45,234,114,0.25);}
+    .stat-label{font-size:9px;font-family:'Courier New',monospace;color:#2dea72;letter-spacing:0.15em;margin-bottom:4px;}
+    .stat-val{font-size:24px;font-family:Georgia,serif;font-weight:900;color:#1db954;}
+    .stat-sub{font-size:12px;color:#4a8055;margin-left:4px;}
+    .bareme{padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);font-size:11px;font-family:'Courier New',monospace;color:#3a7045;display:flex;flex-direction:column;gap:3px;justify-content:center;}
+    .bareme span{color:#2dea72;}
+
+    /* BOUTONS 1-9 */
+    .buttons-section{margin-bottom:24px;}
+    .buttons-grid{display:flex;flex-wrap:wrap;gap:10px;}
+    .sys-btn{width:72px;height:72px;border-radius:14px;font-family:Georgia,serif;font-weight:900;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;overflow:visible;border:1px solid rgba(29,185,84,0.3);background:rgba(29,185,84,0.08);color:#2dea72;}
+    .sys-btn.active{transform:scale(1.08);background:linear-gradient(135deg,#1a6b3a,#0d4020);border:2px solid #2dea72;box-shadow:0 6px 20px rgba(29,185,84,0.4);color:#fff;}
+    .sys-btn .num{font-size:28px;line-height:1;}
+    .sys-btn .lbl{font-size:8px;font-family:'Courier New',monospace;opacity:0.7;}
+    .red-dot{position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:#ff1744;border:2px solid #050d08;animation:pulse 1s ease-in-out infinite;box-shadow:0 0 8px #ff1744;}
+
+    /* BANDE NUMÉROS */
+    .nums-strip{margin-bottom:20px;padding:14px 18px;border-radius:12px;}
+    .num-ball{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:15px;font-family:'Courier New',monospace;font-weight:700;margin:3px;}
+    .num-ball.normal{background:rgba(29,185,84,0.25);border:1px solid rgba(29,185,84,0.4);color:#2dea72;}
+    .num-ball.hit{background:linear-gradient(135deg,#1a6b3a,#0d4020);border:2px solid #2dea72;color:#fff;box-shadow:0 0 8px rgba(29,185,84,0.5);}
+
+    /* GRILLES */
+    .grilles-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    .grilles-title{font-size:13px;font-family:'Courier New',monospace;letter-spacing:0.15em;color:#2dea72;text-transform:uppercase;}
+    .grilles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+    .grid-card{background:rgba(255,255,255,0.02);border:1px solid rgba(29,185,84,0.2);border-radius:10px;padding:10px;position:relative;transition:transform 0.15s,box-shadow 0.15s;}
+    .grid-card.winner{background:rgba(29,185,84,0.1);border:2px solid rgba(29,185,84,0.6);box-shadow:0 0 16px rgba(29,185,84,0.3);}
+    .badge-num{position:absolute;top:6px;left:8px;font-size:12px;font-family:'Courier New',monospace;color:#fff;background:rgba(29,185,84,0.6);border-radius:6px;padding:2px 7px;font-weight:900;line-height:1.4;}
+    .badge-gain{position:absolute;top:6px;right:7px;font-size:12px;font-family:'Courier New',monospace;border-radius:6px;padding:2px 7px;font-weight:900;line-height:1.4;}
+    .badge-gain.win{background:#1db954;color:#fff;}
+    .badge-gain.nul{background:rgba(255,255,255,0.08);color:#4a8055;}
+    .cell-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:28px;}
+    .cell{display:flex;align-items:center;justify-content:center;height:36px;font-size:15px;font-family:'Courier New',monospace;font-weight:700;border-radius:4px;}
+    .cell.normal{background:rgba(29,185,84,0.12);border:1px solid rgba(29,185,84,0.25);color:#2dea72;}
+    .cell.hit{background:linear-gradient(135deg,rgba(29,185,84,0.7),rgba(29,185,84,0.4));border:1px solid #2dea72;color:#fff;box-shadow:0 0 6px rgba(29,185,84,0.5);}
+
+    /* EMPTY */
+    .empty{text-align:center;padding:70px 20px;color:#1a3a22;}
+    .empty-icon{font-size:56px;margin-bottom:14px;line-height:1;}
+    .empty-txt{font-family:'Courier New',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="app-title">SAME-GLOBAL-LOTO25</div>
+  <div class="app-sub">Système 25 · Numéros 1–90</div>
+  <div class="mode-bar">
+    <button class="mode-btn active" id="btn-original" onclick="setMode('original')">Original · 25 grilles</button>
+    <button class="mode-btn" id="btn-advanced" onclick="setMode('advanced')">Avancé · 50 grilles</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- TIRAGE -->
+  <div class="tirage-section">
+    <div class="section-label">🎯 Résultat Tirage Officiel</div>
+    <div class="tirage-inputs" id="tirage-row">
+      <input class="tirage-input" id="t0" type="text" inputmode="numeric" maxlength="2" placeholder="--" oninput="handleTirage(0,this)" onkeydown="handleKey(0,event)"/>
+      <input class="tirage-input" id="t1" type="text" inputmode="numeric" maxlength="2" placeholder="--" oninput="handleTirage(1,this)" onkeydown="handleKey(1,event)"/>
+      <input class="tirage-input" id="t2" type="text" inputmode="numeric" maxlength="2" placeholder="--" oninput="handleTirage(2,this)" onkeydown="handleKey(2,event)"/>
+      <input class="tirage-input" id="t3" type="text" inputmode="numeric" maxlength="2" placeholder="--" oninput="handleTirage(3,this)" onkeydown="handleKey(3,event)"/>
+      <input class="tirage-input" id="t4" type="text" inputmode="numeric" maxlength="2" placeholder="--" oninput="handleTirage(4,this)" onkeydown="handleKey(4,event)"/>
+      <div class="tirage-balls" id="tirage-balls"></div>
+      <button class="btn-clear" id="btn-clear" onclick="clearTirage()" style="display:none">✕ Effacer</button>
+    </div>
+    <div id="stats-row" style="display:none">
+      <div class="stats-row">
+        <div class="stat-box green">
+          <div class="stat-label">GRILLES GAGNANTES</div>
+          <div><span class="stat-val" id="stat-win">0</span><span class="stat-sub" id="stat-total"></span></div>
+        </div>
+        <div class="stat-box lime">
+          <div class="stat-label">TOTAL PAIRES GAGNÉES</div>
+          <div><span class="stat-val" id="stat-pairs">0</span><span class="stat-sub">paires</span></div>
+        </div>
+        <div class="bareme">
+          <div>5 numéros = <span>10 paires</span></div>
+          <div>4 numéros = <span>6 paires</span></div>
+          <div>3 numéros = <span>3 paires</span></div>
+          <div>2 numéros = <span>1 paire</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOUTONS 1-9 -->
+  <div class="buttons-section">
+    <div class="section-label" style="margin-bottom:10px">Sélectionner un système →</div>
+    <div class="buttons-grid" id="buttons-grid"></div>
+  </div>
+
+  <!-- BANDE NUMÉROS -->
+  <div id="nums-strip" style="display:none"></div>
+
+  <!-- GRILLES -->
+  <div id="grilles-section" style="display:none">
+    <div class="grilles-header">
+      <div class="grilles-title" id="grilles-title"></div>
+    </div>
+    <div class="grilles-grid" id="grilles-grid"></div>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="empty" id="empty-state">
+    <div class="empty-icon">⬡</div>
+    <div class="empty-txt">Saisissez le tirage puis choisissez un système (1–9)</div>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_NUMBERS = {
+  1:[1,10,11,12,13,14,15,16,17,18,19,21,28,31,37,41,46,51,55,61,64,71,73,81,82],
+  2:[2,11,12,20,21,22,23,24,25,26,27,28,29,32,38,42,47,52,56,62,65,72,74,82,83],
+  3:[3,12,13,21,23,30,31,32,33,34,35,36,37,38,39,43,48,53,57,63,66,73,75,83,84],
+  4:[4,13,14,22,24,31,34,40,41,42,43,44,45,46,47,48,49,54,58,64,67,74,76,84,85],
+  5:[5,14,15,23,25,32,35,41,45,50,51,52,53,54,55,56,57,58,59,65,68,75,77,85,86],
+  6:[6,15,16,24,26,33,36,42,46,51,56,60,61,62,63,64,65,66,67,68,69,76,78,86,87],
+  7:[7,16,17,25,27,34,37,43,47,52,57,61,67,70,71,72,73,74,75,76,77,78,79,87,88],
+  8:[8,17,18,26,28,35,38,44,48,53,58,62,68,71,78,80,81,82,83,84,85,86,87,88,89],
+  9:[9,10,18,19,20,27,29,30,36,39,40,45,49,50,54,59,60,63,69,70,72,79,81,89,90],
+};
+const GAINS = {5:10,4:6,3:3,2:1,1:0};
+
+let mode = 'original';
+let selectedBtn = null;
+let tirageVals = ['','','','',''];
+let grilles = [];
+
+function toMatrix(nums){
+  const m=[];
+  for(let i=0;i<5;i++) m.push(nums.slice(i*5,i*5+5));
+  return m;
+}
+function transpose(m){
+  return m[0].map((_,ci)=>m.map(row=>row[ci]));
+}
+function getTirage(){
+  return tirageVals.map(v=>parseInt(v,10)).filter(n=>!isNaN(n)&&n>=1&&n<=90);
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('btn-original').className='mode-btn'+(m==='original'?' active':'');
+  document.getElementById('btn-advanced').className='mode-btn'+(m==='advanced'?' active':'');
+  grilles=[];
+  selectedBtn=null;
+  renderButtons();
+  document.getElementById('grilles-section').style.display='none';
+  document.getElementById('nums-strip').style.display='none';
+  document.getElementById('empty-state').style.display='block';
+  updateStats();
+}
+
+function handleTirage(idx, el){
+  let v = el.value.replace(/\D/g,'').slice(0,2);
+  el.value = v;
+  tirageVals[idx] = v;
+  el.className = 'tirage-input'+(v.length===2?' filled':'');
+  if(v.length===2 && idx<4) document.getElementById('t'+(idx+1)).focus();
+  renderTirageBalls();
+  renderButtons();
+  if(selectedBtn) renderGrilles();
+  updateStats();
+}
+
+function handleKey(idx, e){
+  if(e.key==='Backspace' && tirageVals[idx]==='' && idx>0){
+    document.getElementById('t'+(idx-1)).focus();
+  }
+}
+
+function clearTirage(){
+  tirageVals=['','','','',''];
+  for(let i=0;i<5;i++){
+    const el=document.getElementById('t'+i);
+    el.value=''; el.className='tirage-input';
+  }
+  renderTirageBalls();
+  renderButtons();
+  if(selectedBtn) renderGrilles();
+  updateStats();
+  document.getElementById('t0').focus();
+}
+
+function renderTirageBalls(){
+  const t=getTirage();
+  const container=document.getElementById('tirage-balls');
+  container.innerHTML=t.map(n=>`<div class="tirage-ball">${n}</div>`).join('');
+  document.getElementById('btn-clear').style.display=t.length>0?'':'none';
+}
+
+function renderButtons(){
+  const t=getTirage();
+  const container=document.getElementById('buttons-grid');
+  container.innerHTML='';
+  for(let b=1;b<=9;b++){
+    const active=selectedBtn===b;
+    const hasDot=t.length>0&&t.some(n=>SYSTEM_NUMBERS[b].includes(n));
+    const btn=document.createElement('button');
+    btn.className='sys-btn'+(active?' active':'');
+    btn.innerHTML=`<span class="num">${b}</span><span class="lbl">${mode==='original'?'25g':'50g'}</span>${hasDot?'<span class="red-dot"></span>':''}`;
+    btn.onclick=()=>selectBtn(b);
+    container.appendChild(btn);
+  }
+}
+
+function selectBtn(b){
+  selectedBtn=b;
+  const nums=SYSTEM_NUMBERS[b];
+  const matrix=toMatrix(nums);
+  const trans=transpose(matrix);
+  grilles=[];
+  if(mode==='original'){
+    // 25 grilles : 5 lignes de 5 numéros, répétées 5 fois
+    const base=[];
+    for(let i=0;i<5;i++){
+      base.push({row:matrix[i], isTrans:false});
+    }
+    for(let r=0;r<5;r++) grilles.push(...base);
+  } else {
+    // 50 grilles : 5 lignes + 5 colonnes, répétées 5 fois
+    const base=[];
+    for(let i=0;i<5;i++){
+      base.push({row:matrix[i], isTrans:false});
+      base.push({row:trans[i],  isTrans:true});
+    }
+    for(let r=0;r<5;r++) grilles.push(...base);
+  }
+  renderButtons();
+  renderNumsStrip();
+  renderGrilles();
+  updateStats();
+}
+
+function renderNumsStrip(){
+  const t=getTirage();
+  const nums=SYSTEM_NUMBERS[selectedBtn];
+  const el=document.getElementById('nums-strip');
+  el.style.display='block';
+  el.className='nums-strip';
+  el.style.background='rgba(29,185,84,0.06)';
+  el.style.border='1px solid rgba(29,185,84,0.2)';
+  el.innerHTML=`<div class="section-label" style="margin-bottom:8px">SYSTÈME ${selectedBtn} — 25 NUMÉROS DE BASE</div>`
+    +nums.map(n=>`<span class="num-ball ${t.includes(n)?'hit':'normal'}">${n}</span>`).join('');
+}
+
+function renderGrilles(){
+  const t=getTirage();
+  const section=document.getElementById('grilles-section');
+  const grid=document.getElementById('grilles-grid');
+  const title=document.getElementById('grilles-title');
+  document.getElementById('empty-state').style.display='none';
+  section.style.display='block';
+  title.textContent=`${grilles.length} Grilles · Bouton ${selectedBtn}${mode==='advanced'?' (→ horiz · ↕ transposé)':''}`;
+  grid.innerHTML='';
+  grilles.forEach((g,i)=>{
+    // En mode original : g.row = 25 nums, en mode avancé : g.row = 5 nums
+    const nums = g.row;
+    const cnt = t.filter(n=>nums.includes(n)).length;
+    const paires = cnt>=2 ? (GAINS[cnt]||0) : 0;
+    const winner = paires>0;
+    const card=document.createElement('div');
+    card.className='grid-card'+(winner?' winner':'');
+    card.style.animationDelay=Math.min(i*10,400)+'ms';
+    card.style.animation='fadeUp 0.3s ease forwards';
+    card.style.opacity='0';
+
+    const badgeNum=`<div class="badge-num">G${String(i+1).padStart(2,'0')}${mode==='advanced'?' '+(g.isTrans?'↕':'→'):''}</div>`;
+    const badgeGain=t.length>0&&cnt>=1
+      ? `<div class="badge-gain ${paires>0?'win':'nul'}">${cnt}✓${paires>0?' '+paires+'P':''}</div>`
+      : '';
+    // Affichage grille : en original 5x5=25 cases, en avancé 1x5=5 cases
+    const gridCols = g.isOriginal ? 'repeat(5,1fr)' : 'repeat(5,1fr)';
+    const cells=nums.map(n=>`<div class="cell ${t.includes(n)?'hit':'normal'}">${n}</div>`).join('');
+    card.innerHTML=badgeNum+badgeGain+`<div class="cell-grid" style="grid-template-columns:${gridCols};margin-top:${g.isOriginal?'28px':'28px'}">${cells}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function updateStats(){
+  const t=getTirage();
+  if(!grilles.length||t.length<2){
+    document.getElementById('stats-row').style.display='none';
+    return;
+  }
+  let wins=0,pairs=0;
+  grilles.forEach(g=>{
+    const cnt=g.row.filter(n=>t.includes(n)).length;
+    const p=cnt>=2?(GAINS[cnt]||0):0;
+    if(p>0){wins++;pairs+=p;}
+  });
+  document.getElementById('stat-win').textContent=wins;
+  document.getElementById('stat-total').textContent='/ '+grilles.length;
+  document.getElementById('stat-pairs').textContent=pairs;
+  document.getElementById('stats-row').style.display='block';
+}
+
+// Init
+renderButtons();
+</script>
+
+<!-- Service Worker registration -->
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>{
+      console.log('SW enregistré');
+    });
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "SAME-GLOBAL-LOTO25",
+  "short_name": "LOTO25",
+  "description": "Générateur de grilles Système 25 - Numéros 1 à 90",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050d08",
+  "theme_color": "#050d08",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
